@@ -1,0 +1,1 @@
+export { useRoomInteraction } from './useRoomInteraction';
