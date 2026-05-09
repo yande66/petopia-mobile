@@ -1,7 +1,14 @@
-import React, { useState } from 'react';
+/**
+ * SearchBoardingScreen - Filter and search boarding listings
+ */
+
+import React, { useCallback } from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
-import { PixelText, PixelButton, PixelCard, PixelInput, PixelBadge } from '@shared/components';
+import { PixelText, PixelButton, PixelCard, PixelInput, PixelSpriteSVG, PixelIcon } from '@shared/components';
 import { colors, spacing, PET_SPECIES } from '@shared/constants/theme';
+import { useBoarding } from '@features/boarding/hooks/useBoarding';
+import { generatePetSprite } from '@shared/utils/sprites';
+import type { PetAvatarConfig } from '@shared/types';
 
 interface SearchBoardingScreenProps {
   route: { params: { type: 'offer' | 'request' } };
@@ -10,12 +17,12 @@ interface SearchBoardingScreenProps {
 
 export const SearchBoardingScreen: React.FC<SearchBoardingScreenProps> = ({ route, navigation }) => {
   const { type } = route.params;
-  const [species, setSpecies] = useState('');
-  const [location, setLocation] = useState('');
-  const [size, setSize] = useState('');
-  const [minRating, setMinRating] = useState(0);
-  const [hasExperience, setHasExperience] = useState(false);
-  const [hasYard, setHasYard] = useState(false);
+  const { activeFilter, setFilter, resetFilter } = useBoarding();
+
+  const handleSearch = useCallback(() => {
+    setFilter({ type });
+    navigation.goBack();
+  }, [type, setFilter, navigation]);
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent}>
@@ -29,8 +36,8 @@ export const SearchBoardingScreen: React.FC<SearchBoardingScreenProps> = ({ rout
         <PixelInput
           label="地区"
           placeholder="输入城市或区域"
-          value={location}
-          onChangeText={setLocation}
+          value={activeFilter.location}
+          onChangeText={(v) => setFilter({ location: v })}
         />
 
         <PixelText variant="label" color={colors.textSecondary}>宠物类型</PixelText>
@@ -38,11 +45,14 @@ export const SearchBoardingScreen: React.FC<SearchBoardingScreenProps> = ({ rout
           {PET_SPECIES.slice(0, 6).map((s) => (
             <TouchableOpacity
               key={s.id}
-              style={[styles.speciesBtn, species === s.id && styles.speciesBtnActive]}
-              onPress={() => setSpecies(species === s.id ? '' : s.id)}
+              style={[styles.speciesBtn, activeFilter.species === s.id && styles.speciesBtnActive]}
+              onPress={() => setFilter({ species: activeFilter.species === s.id ? '' : s.id })}
             >
-              <PixelText variant="body">{s.emoji}</PixelText>
-              <PixelText variant="caption" color={species === s.id ? colors.wood : colors.textMuted}>
+              <PixelSpriteSVG
+                sprite={generatePetSprite(s.id, { bodyShape: 'normal', color: 'brown', eyes: 'round', ears: 'pointy', tail: 'short', pattern: 'solid', accessory: 'none' } as PetAvatarConfig)}
+                size={28}
+              />
+              <PixelText variant="caption" color={activeFilter.species === s.id ? colors.wood : colors.textMuted}>
                 {s.label}
               </PixelText>
             </TouchableOpacity>
@@ -51,13 +61,13 @@ export const SearchBoardingScreen: React.FC<SearchBoardingScreenProps> = ({ rout
 
         <PixelText variant="label" color={colors.textSecondary}>体型</PixelText>
         <View style={styles.sizeRow}>
-          {['small', 'medium', 'large'].map((sz) => (
+          {(['small', 'medium', 'large'] as const).map((sz) => (
             <TouchableOpacity
               key={sz}
-              style={[styles.sizeBtn, size === sz && styles.sizeBtnActive]}
-              onPress={() => setSize(size === sz ? '' : sz)}
+              style={[styles.sizeBtn, activeFilter.size === sz && styles.sizeBtnActive]}
+              onPress={() => setFilter({ size: activeFilter.size === sz ? '' : sz })}
             >
-              <PixelText variant="body" color={size === sz ? colors.wood : colors.textSecondary}>
+              <PixelText variant="body" color={activeFilter.size === sz ? colors.wood : colors.textSecondary}>
                 {{ small: '小型', medium: '中型', large: '大型' }[sz]}
               </PixelText>
             </TouchableOpacity>
@@ -69,34 +79,45 @@ export const SearchBoardingScreen: React.FC<SearchBoardingScreenProps> = ({ rout
           {[1, 2, 3, 4, 5].map((r) => (
             <TouchableOpacity
               key={r}
-              style={[styles.ratingBtn, minRating >= r && styles.ratingBtnActive]}
-              onPress={() => setMinRating(minRating === r ? 0 : r)}
+              style={[styles.ratingBtn, activeFilter.minRating >= r && styles.ratingBtnActive]}
+              onPress={() => setFilter({ minRating: activeFilter.minRating === r ? 0 : r })}
             >
-              <PixelText variant="body" color={minRating >= r ? colors.warning : colors.textMuted}>
-                {'⭐'}
-              </PixelText>
+              <PixelIcon name="star" size={16} />
               <PixelText variant="caption" color={colors.textMuted}>{r}+</PixelText>
             </TouchableOpacity>
           ))}
         </View>
 
         <PixelText variant="label" color={colors.textSecondary}>其他</PixelText>
-        {[
-          { key: 'hasExperience', label: '有养宠经验', value: hasExperience, setter: setHasExperience },
-          { key: 'hasYard', label: '有院子/阳台', value: hasYard, setter: setHasYard },
-        ].map((opt) => (
+        <View style={styles.checkOptions}>
           <TouchableOpacity
-            key={opt.key}
-            style={[styles.checkOption, opt.value && styles.checkOptionActive]}
-            onPress={() => opt.setter(!opt.value)}
+            style={[styles.checkOption, activeFilter.hasExperience && styles.checkOptionActive]}
+            onPress={() => setFilter({ hasExperience: !activeFilter.hasExperience })}
           >
-            <PixelText variant="body" color={opt.value ? colors.textInverse : colors.textSecondary}>
-              {opt.value ? '☑' : '☐'} {opt.label}
-            </PixelText>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              <PixelIcon name={activeFilter.hasExperience ? 'check' : 'close'} size={14} />
+              <PixelText variant="body" color={activeFilter.hasExperience ? colors.textInverse : colors.textSecondary}>
+                有养宠经验
+              </PixelText>
+            </View>
           </TouchableOpacity>
-        ))}
+          <TouchableOpacity
+            style={[styles.checkOption, activeFilter.hasYard && styles.checkOptionActive]}
+            onPress={() => setFilter({ hasYard: !activeFilter.hasYard })}
+          >
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              <PixelIcon name={activeFilter.hasYard ? 'check' : 'close'} size={14} />
+              <PixelText variant="body" color={activeFilter.hasYard ? colors.textInverse : colors.textSecondary}>
+                有院子/阳台
+              </PixelText>
+            </View>
+          </TouchableOpacity>
+        </View>
 
-        <PixelButton variant="primary" size="lg" title="搜索" onPress={() => {}} fullWidth />
+        <View style={styles.searchActions}>
+          <PixelButton variant="outline" size="md" title="重置" onPress={resetFilter} />
+          <PixelButton variant="primary" size="lg" title="搜索" onPress={handleSearch} />
+        </View>
       </PixelCard>
     </ScrollView>
   );
@@ -136,6 +157,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   ratingBtnActive: { borderColor: colors.warning, backgroundColor: '#FFF8E0' },
+  checkOptions: { gap: spacing.sm },
   checkOption: {
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.sm,
@@ -146,5 +168,11 @@ const styles = StyleSheet.create({
   checkOptionActive: {
     borderColor: colors.wood,
     backgroundColor: colors.wood,
+  },
+  searchActions: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: spacing.sm,
+    marginTop: spacing.sm,
   },
 });

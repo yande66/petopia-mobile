@@ -1,14 +1,16 @@
 import React from 'react';
 import { View, StyleSheet, type ViewStyle } from 'react-native';
 import { PixelText } from './PixelText';
+import { PixelIcon, type PixelIconName } from './PixelIcon';
 import { colors, spacing, radii } from '@shared/constants/theme';
 
-type BadgeVariant = 'default' | 'success' | 'warning' | 'error' | 'info' | 'heart';
+type BadgeVariant = 'default' | 'success' | 'warning' | 'error' | 'info' | 'heart' | 'neutral';
 
 interface PixelBadgeProps {
   label: string;
   variant?: BadgeVariant;
   size?: 'sm' | 'md';
+  iconName?: PixelIconName;
   style?: ViewStyle;
 }
 
@@ -19,12 +21,14 @@ const variantColors: Record<BadgeVariant, { bg: string; text: string; border: st
   error: { bg: '#FFF0F0', text: '#A04040', border: colors.error },
   info: { bg: '#E8F4FA', text: colors.skyDark, border: colors.sky },
   heart: { bg: '#FFF0F5', text: '#D04060', border: colors.heart },
+  neutral: { bg: colors.creamDark, text: colors.textSecondary, border: colors.border },
 };
 
 export const PixelBadge: React.FC<PixelBadgeProps> = ({
   label,
   variant = 'default',
   size = 'md',
+  iconName,
   style,
 }) => {
   const vc = variantColors[variant];
@@ -41,6 +45,9 @@ export const PixelBadge: React.FC<PixelBadgeProps> = ({
         style,
       ]}
     >
+      {iconName ? (
+        <PixelIcon name={iconName} size={size === 'sm' ? 12 : 16} />
+      ) : null}
       <PixelText
         variant="caption"
         color={vc.text}
@@ -54,6 +61,9 @@ export const PixelBadge: React.FC<PixelBadgeProps> = ({
 
 const styles = StyleSheet.create({
   badge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
     borderWidth: 1.5,
     borderRadius: radii.pixel,
     alignSelf: 'flex-start',

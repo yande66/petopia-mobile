@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { PixelText } from './PixelText';
 import { PixelButton } from './PixelButton';
+import { PixelIcon } from './PixelIcon';
 import { colors, spacing, radii } from '@shared/constants/theme';
 
 interface PixelModalProps {
@@ -44,9 +45,7 @@ export const PixelModal: React.FC<PixelModalProps> = ({
             {title}
           </PixelText>
           <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-            <PixelText variant="body" color={colors.textSecondary}>
-              ✕
-            </PixelText>
+            <PixelIcon name="close" size={14} />
           </TouchableOpacity>
         </View>
 

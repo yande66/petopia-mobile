@@ -5,28 +5,35 @@ import { HomeStack } from './HomeStack';
 import { ParkStack } from './ParkStack';
 import { BoardingStack } from './BoardingStack';
 import { ProfileStack } from './ProfileStack';
-import { PixelText } from '@shared/components';
+import { PixelText, PixelIcon } from '@shared/components';
+import type { PixelIconName } from '@shared/components';
 import { colors, spacing, PIXEL_UNIT } from '@shared/constants/theme';
 import type { MainTabParamList } from '@shared/types';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
-const TabIcon: React.FC<{ emoji: string; label: string; focused: boolean }> = ({
-  emoji,
+const TAB_ICONS: Record<string, { icon: PixelIconName; label: string }> = {
+  HomeTab: { icon: 'home', label: '小屋' },
+  ParkTab: { icon: 'park', label: '公园' },
+  BoardingTab: { icon: 'boarding', label: '寄养' },
+  ProfileTab: { icon: 'profile', label: '我的' },
+};
+
+const TabIcon: React.FC<{ icon: PixelIconName; label: string; focused: boolean }> = ({
+  icon,
   label,
   focused,
 }) => (
-  <View style={styles.tabIcon}>
-    <PixelText variant="h3" color={focused ? colors.wood : colors.warmGray}>
-      {emoji}
-    </PixelText>
+  <View style={[styles.tabIcon, focused && styles.tabIconActive]}>
+    <PixelIcon name={icon} size={32} />
     <PixelText
       variant="caption"
       color={focused ? colors.wood : colors.warmGray}
-      style={{ fontSize: 10 }}
+      style={{ fontSize: 9, marginTop: 2 }}
     >
       {label}
     </PixelText>
+    {focused && <View style={styles.activeDot} />}
   </View>
 );
 
@@ -45,7 +52,7 @@ export const MainTabNavigator: React.FC = () => (
       component={HomeStack}
       options={{
         tabBarIcon: ({ focused }) => (
-          <TabIcon emoji="🏠" label="小屋" focused={focused} />
+          <TabIcon icon="home" label="小屋" focused={focused} />
         ),
       }}
     />
@@ -54,7 +61,7 @@ export const MainTabNavigator: React.FC = () => (
       component={ParkStack}
       options={{
         tabBarIcon: ({ focused }) => (
-          <TabIcon emoji="🌳" label="公园" focused={focused} />
+          <TabIcon icon="park" label="公园" focused={focused} />
         ),
       }}
     />
@@ -63,7 +70,7 @@ export const MainTabNavigator: React.FC = () => (
       component={BoardingStack}
       options={{
         tabBarIcon: ({ focused }) => (
-          <TabIcon emoji="📋" label="寄养" focused={focused} />
+          <TabIcon icon="boarding" label="寄养" focused={focused} />
         ),
       }}
     />
@@ -72,7 +79,7 @@ export const MainTabNavigator: React.FC = () => (
       component={ProfileStack}
       options={{
         tabBarIcon: ({ focused }) => (
-          <TabIcon emoji="👤" label="我的" focused={focused} />
+          <TabIcon icon="profile" label="我的" focused={focused} />
         ),
       }}
     />
@@ -98,5 +105,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 2,
+    width: 48,
+    height: 48,
+    borderRadius: 4,
+    paddingTop: 2,
+  },
+  tabIconActive: {
+    backgroundColor: colors.creamDark,
+  },
+  activeDot: {
+    width: 6,
+    height: 6,
+    backgroundColor: colors.wood,
+    marginTop: 2,
   },
 });

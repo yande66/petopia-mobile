@@ -1,29 +1,41 @@
+/**
+ * CertifyScreen - Boarding provider identity certification
+ */
+
 import React, { useState } from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
-import { PixelText, PixelButton, PixelCard, PixelInput, PixelBadge } from '@shared/components';
+import { PixelText, PixelButton, PixelCard, PixelInput, PixelBadge, PixelIcon } from '@shared/components';
 import { colors, spacing } from '@shared/constants/theme';
+import { useBoarding } from '@features/boarding/hooks/useBoarding';
+import type { BoardingCert } from '@shared/types';
 
 interface CertifyScreenProps {
   navigation: any;
 }
 
+const CERT_OPTIONS: { id: BoardingCert['certType']; label: string; hint: string }[] = [
+  { id: 'id_card', label: '身份证', hint: '身份证照片' },
+  { id: 'pet_license', label: '宠物证', hint: '宠物证书照片' },
+  { id: 'vet_record', label: '兽医记录', hint: '兽医记录照片' },
+];
+
 export const CertifyScreen: React.FC<CertifyScreenProps> = ({ navigation }) => {
-  const [certType, setCertType] = useState<'id_card' | 'pet_license' | 'vet_record'>('id_card');
+  const { certStatus, certify } = useBoarding();
+
+  const [certType, setCertType] = useState<BoardingCert['certType']>('id_card');
   const [name, setName] = useState('');
   const [idNumber, setIdNumber] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
   const handleSubmit = () => {
+    certify(certType, name, idNumber);
     setSubmitted(true);
   };
 
-  if (submitted) {
+  if (submitted || certStatus === 'pending') {
     return (
       <View style={styles.successContainer}>
-        <PixelText variant="h1">📋</PixelText>
-        <PixelText variant="h2" color={colors.brownDark} align="center">
-          认证资料已提交
-        </PixelText>
+        <PixelText variant="h2" color={colors.brownDark} align="center">认证资料已提交</PixelText>
         <PixelText variant="body" color={colors.textSecondary} align="center">
           我们会在1-3个工作日内完成审核
         </PixelText>
@@ -35,27 +47,19 @@ export const CertifyScreen: React.FC<CertifyScreenProps> = ({ navigation }) => {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent}>
-      <PixelText variant="h2" color={colors.brownDark} align="center">
-        寄养人实名认证
-      </PixelText>
+      <PixelText variant="h2" color={colors.brownDark} align="center">寄养人实名认证</PixelText>
       <PixelText variant="body" color={colors.textSecondary} align="center">
         认证后可提升信任评级，更多宠物主人愿意选择你
       </PixelText>
 
-      {/* Cert type selector */}
       <View style={styles.certTypes}>
-        {([
-          { id: 'id_card' as const, label: '身份证', emoji: '🪪' },
-          { id: 'pet_license' as const, label: '宠物证', emoji: '📜' },
-          { id: 'vet_record' as const, label: '兽医记录', emoji: '🏥' },
-        ]).map((ct) => (
+        {CERT_OPTIONS.map((ct) => (
           <TouchableOpacity
             key={ct.id}
             style={[styles.certTypeCard, certType === ct.id && styles.certTypeActive]}
             onPress={() => setCertType(ct.id)}
           >
-            <PixelText variant="h1">{ct.emoji}</PixelText>
-            <PixelText variant="body" color={certType === ct.id ? colors.wood : colors.textSecondary}>
+            <PixelText variant="h3" color={certType === ct.id ? colors.wood : colors.textSecondary}>
               {ct.label}
             </PixelText>
           </TouchableOpacity>
@@ -76,9 +80,9 @@ export const CertifyScreen: React.FC<CertifyScreenProps> = ({ navigation }) => {
           onChangeText={setIdNumber}
         />
         <TouchableOpacity style={styles.uploadArea}>
-          <PixelText variant="h1">📸</PixelText>
+          <PixelIcon name="photo" size={40} />
           <PixelText variant="body" color={colors.textMuted}>
-            点击上传{['', '身份证照片', '宠物证书照片', '兽医记录照片'][certType === 'id_card' ? 1 : certType === 'pet_license' ? 2 : 3]}
+            点击上传{CERT_OPTIONS.find(c => c.id === certType)?.hint || '照片'}
           </PixelText>
         </TouchableOpacity>
 
@@ -93,9 +97,12 @@ export const CertifyScreen: React.FC<CertifyScreenProps> = ({ navigation }) => {
       </PixelCard>
 
       <View style={styles.privacyNote}>
-        <PixelText variant="caption" color={colors.textMuted} align="center">
-          🔒 你的信息将被加密存储，仅用于身份验证
-        </PixelText>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
+          <PixelIcon name="lock" size={14} />
+          <PixelText variant="caption" color={colors.textMuted} align="center">
+            你的信息将被加密存储，仅用于身份验证
+          </PixelText>
+        </View>
       </View>
     </ScrollView>
   );

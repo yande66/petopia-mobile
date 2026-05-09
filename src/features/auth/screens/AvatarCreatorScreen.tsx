@@ -1,9 +1,11 @@
 import React, { useState, useCallback } from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
-import { PixelText, PixelButton, PixelCard, PixelBadge } from '@shared/components';
+import { PixelText, PixelButton, PixelCard, PixelBadge, PixelSpriteSVG, PixelIcon } from '@shared/components';
+import type { PixelIconName } from '@shared/components';
 import { colors, spacing } from '@shared/constants/theme';
 import { useAuth } from '@shared/hooks';
 import { generateSeed, seededRandom } from '@shared/utils/pixel';
+import { generateAvatarSprite } from '@shared/utils/sprites';
 import type { AvatarConfig } from '@shared/types';
 
 const SKIN_TONES = [
@@ -15,11 +17,11 @@ const SKIN_TONES = [
 ];
 
 const EYES = [
-  { id: 'round', label: '圆眼', icon: '◉' },
-  { id: 'sparkle', label: '星星眼', icon: '★' },
-  { id: 'sleepy', label: '垂眼', icon: '◡' },
-  { id: 'big', label: '大眼', icon: '◎' },
-  { id: 'pixel', label: '像素眼', icon: '■' },
+  { id: 'round', label: '圆眼', icon: 'search' as PixelIconName },
+  { id: 'sparkle', label: '星星眼', icon: 'star' as PixelIconName },
+  { id: 'sleepy', label: '垂眼', icon: 'sleep' as PixelIconName },
+  { id: 'big', label: '大眼', icon: 'check' as PixelIconName },
+  { id: 'pixel', label: '像素眼', icon: 'plus' as PixelIconName },
 ];
 
 const HAIR_STYLES = [
@@ -109,7 +111,7 @@ export const AvatarCreatorScreen: React.FC<AvatarCreatorScreenProps> = ({ onComp
     onComplete();
   }, [config, updateAvatar, onComplete]);
 
-  const tabs: { key: keyof AvatarConfig; label: string; options: { id: string; label: string; color?: string; icon?: string }[] }[] = [
+  const tabs: { key: keyof AvatarConfig; label: string; options: { id: string; label: string; color?: string; icon?: PixelIconName }[] }[] = [
     { key: 'skinTone', label: '肤色', options: SKIN_TONES },
     { key: 'eyes', label: '眼睛', options: EYES },
     { key: 'hair', label: '发型', options: HAIR_STYLES },
@@ -125,28 +127,9 @@ export const AvatarCreatorScreen: React.FC<AvatarCreatorScreenProps> = ({ onComp
           种子: {seed}
         </PixelText>
 
-        {/* Simplified pixel avatar preview */}
+        {/* Live pixel avatar preview */}
         <View style={styles.avatarPreview}>
-          <View style={[styles.avatarBody, { backgroundColor: SKIN_TONES.find(s => s.id === config.skinTone)?.color || '#FFD0A8' }]}>
-            {/* Eyes */}
-            <View style={styles.avatarEyes}>
-              <View style={[
-                styles.eye,
-                config.eyes === 'sparkle' && styles.eyeStar,
-                config.eyes === 'big' && styles.eyeBig,
-                config.eyes === 'pixel' && styles.eyePixel,
-              ]} />
-              <View style={[
-                styles.eye,
-                config.eyes === 'sparkle' && styles.eyeStar,
-                config.eyes === 'big' && styles.eyeBig,
-                config.eyes === 'pixel' && styles.eyePixel,
-              ]} />
-            </View>
-            {/* Accessory */}
-            {config.accessory === 'glasses' && <View style={styles.glassesOverlay} />}
-            {config.accessory === 'ribbon' && <View style={styles.ribbonOverlay} />}
-          </View>
+          <PixelSpriteSVG sprite={generateAvatarSprite(config)} size={120} />
         </View>
 
         <PixelText variant="h2" color={colors.brownDark} align="center">
@@ -203,7 +186,7 @@ export const AvatarCreatorScreen: React.FC<AvatarCreatorScreenProps> = ({ onComp
                 <View style={[styles.colorSwatch, { backgroundColor: opt.color }]} />
               ) : null}
               {opt.icon ? (
-                <PixelText variant="h2" color={colors.textPrimary}>{opt.icon}</PixelText>
+                <PixelIcon name={opt.icon} size={24} />
               ) : null}
               <PixelText
                 variant="caption"
@@ -221,7 +204,8 @@ export const AvatarCreatorScreen: React.FC<AvatarCreatorScreenProps> = ({ onComp
         <PixelButton
           variant="outline"
           size="md"
-          title="🎲 随机"
+          iconName="star"
+          title="随机"
           onPress={randomize}
         />
         <PixelButton
@@ -244,7 +228,7 @@ const styles = StyleSheet.create({
   },
   previewArea: {
     alignItems: 'center',
-    paddingTop: 40,
+    paddingTop: spacing.sm,
     paddingBottom: 16,
     gap: 8,
   },

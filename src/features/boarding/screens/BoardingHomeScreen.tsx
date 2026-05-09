@@ -1,127 +1,160 @@
-import React from 'react';
-import { View, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
-import { PixelText, PixelButton, PixelCard, PixelBadge } from '@shared/components';
-import { colors, spacing } from '@shared/constants/theme';
-import type { BoardingListing } from '@shared/types';
+/**
+ * BoardingHomeScreen - Pet boarding main screen
+ *
+ * Shows quick actions (offer/request/certify), filter tabs,
+ * and a scrollable list of boarding listings.
+ */
 
-const MOCK_LISTINGS: (BoardingListing & { userName: string; rating: number })[] = [
-  {
-    id: 'bl1', userId: 'u1', type: 'offer', userName: '猫咪专家', rating: 4.8,
-    petInfo: { species: 'cat', breed: '不限', age: 0, size: 'small', temperament: '温顺' },
-    location: '上海市浦东新区', dateRange: { start: '2026-06-01', end: '2026-06-15' },
-    requirements: { hasExperience: true, hasYard: false, noOtherPets: false, canMedicate: true },
-    status: 'active', createdAt: '2026-05-01',
-  },
-  {
-    id: 'bl2', userId: 'u2', type: 'request', userName: '出差达人', rating: 4.5,
-    petInfo: { species: 'dog', breed: '金毛', age: 2, size: 'large', temperament: '活泼友善' },
-    location: '北京市朝阳区', dateRange: { start: '2026-06-10', end: '2026-06-20' },
-    requirements: { hasExperience: true, hasYard: true, noOtherPets: true, canMedicate: false },
-    status: 'active', createdAt: '2026-05-02',
-  },
-];
+import React, { useEffect, useMemo } from 'react';
+import { View, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { PixelText, PixelButton, PixelCard, PixelBadge, PixelIcon } from '@shared/components';
+import { colors, spacing } from '@shared/constants/theme';
+import { useBoarding } from '@features/boarding/hooks/useBoarding';
+import type { BoardingListing } from '@shared/types';
 
 interface BoardingHomeScreenProps {
   navigation: any;
 }
 
-export const BoardingHomeScreen: React.FC<BoardingHomeScreenProps> = ({ navigation }) => (
-  <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent}>
-    {/* Header */}
-    <View style={styles.header}>
-      <PixelText variant="h1" color={colors.brownDark}>
-        宠物寄养
-      </PixelText>
-      <PixelText variant="body" color={colors.textSecondary}>
-        连接现实与虚拟的养宠桥梁
-      </PixelText>
-    </View>
+export const BoardingHomeScreen: React.FC<BoardingHomeScreenProps> = ({ navigation }) => {
+  const {
+    listings,
+    allListings,
+    activeFilter,
+    initListings,
+    setFilter,
+    getUserInfo,
+  } = useBoarding();
 
-    {/* Quick Actions */}
-    <View style={styles.quickActions}>
-      <TouchableOpacity
-        style={styles.quickActionCard}
-        onPress={() => navigation.navigate('PostBoarding', { type: 'offer' })}
-      >
-        <PixelText variant="h1">🏡</PixelText>
-        <PixelText variant="body" color={colors.wood}>提供寄养</PixelText>
-        <PixelText variant="caption" color={colors.textMuted}>我帮忙照顾宠物</PixelText>
-      </TouchableOpacity>
+  useEffect(() => { initListings(); }, [initListings]);
 
-      <TouchableOpacity
-        style={styles.quickActionCard}
-        onPress={() => navigation.navigate('PostBoarding', { type: 'request' })}
-      >
-        <PixelText variant="h1">🔍</PixelText>
-        <PixelText variant="body" color={colors.wood}>寻找寄养</PixelText>
-        <PixelText variant="caption" color={colors.textMuted}>我需要靠谱寄养人</PixelText>
-      </TouchableOpacity>
+  const tabs = useMemo(() => [
+    { key: '' as const, label: '全部' },
+    { key: 'offer' as const, label: '可寄养' },
+    { key: 'request' as const, label: '需寄养' },
+  ], []);
 
-      <TouchableOpacity
-        style={styles.quickActionCard}
-        onPress={() => navigation.navigate('Certify')}
-      >
-        <PixelText variant="h1">✅</PixelText>
-        <PixelText variant="body" color={colors.wood}>实名认证</PixelText>
-        <PixelText variant="caption" color={colors.textMuted}>提升信任度</PixelText>
-      </TouchableOpacity>
-    </View>
+  const currentType = activeFilter.type || '';
 
-    {/* Listings */}
-    <View style={styles.sectionHeader}>
-      <PixelText variant="h2" color={colors.brownDark}>最新发布</PixelText>
-      <View style={styles.filterTabs}>
-        {['全部', '可寄养', '需寄养'].map((tab, i) => (
-          <TouchableOpacity key={i} style={[styles.filterTab, i === 0 && styles.filterTabActive]}>
-            <PixelText variant="caption" color={i === 0 ? colors.textInverse : colors.textSecondary}>
-              {tab}
-            </PixelText>
-          </TouchableOpacity>
-        ))}
+  return (
+    <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent}>
+      {/* Header */}
+      <View style={styles.header}>
+        <PixelText variant="h1" color={colors.brownDark}>宠物寄养</PixelText>
+        <PixelText variant="body" color={colors.textSecondary}>连接现实与虚拟的养宠桥梁</PixelText>
       </View>
-    </View>
 
-    {MOCK_LISTINGS.map((listing) => (
-      <PixelCard key={listing.id} variant="elevated" style={styles.listingCard}>
-        <View style={styles.listingHeader}>
-          <View style={styles.listingUser}>
-            <PixelText variant="pixel">👤</PixelText>
-            <View>
-              <PixelText variant="body" color={colors.textPrimary}>{listing.userName}</PixelText>
-              <PixelText variant="caption" color={colors.warning}>
-                {'⭐'.repeat(Math.floor(listing.rating))} {listing.rating}
+      {/* Quick Actions */}
+      <View style={styles.quickActions}>
+        <TouchableOpacity
+          style={styles.quickActionCard}
+          onPress={() => navigation.navigate('PostBoarding', { type: 'offer' })}
+        >
+          <PixelIcon name="home" size={32} />
+          <PixelText variant="body" color={colors.wood}>提供寄养</PixelText>
+          <PixelText variant="caption" color={colors.textMuted}>我帮忙照顾宠物</PixelText>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.quickActionCard}
+          onPress={() => navigation.navigate('PostBoarding', { type: 'request' })}
+        >
+          <PixelIcon name="search" size={32} />
+          <PixelText variant="body" color={colors.wood}>寻找寄养</PixelText>
+          <PixelText variant="caption" color={colors.textMuted}>需要靠谱寄养人</PixelText>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.quickActionCard}
+          onPress={() => navigation.navigate('Certify')}
+        >
+          <PixelIcon name="check" size={32} />
+          <PixelText variant="body" color={colors.wood}>实名认证</PixelText>
+          <PixelText variant="caption" color={colors.textMuted}>提升信任度</PixelText>
+        </TouchableOpacity>
+      </View>
+
+      {/* Filter Tabs */}
+      <View style={styles.sectionHeader}>
+        <PixelText variant="h2" color={colors.brownDark}>最新发布</PixelText>
+        <View style={styles.filterTabs}>
+          {tabs.map((tab) => (
+            <TouchableOpacity
+              key={tab.key}
+              style={[styles.filterTab, currentType === tab.key && styles.filterTabActive]}
+              onPress={() => setFilter({ type: tab.key || 'offer', species: '', size: '', location: '' })}
+            >
+              <PixelText
+                variant="caption"
+                color={currentType === tab.key ? colors.textInverse : colors.textSecondary}
+              >
+                {tab.label}
               </PixelText>
+            </TouchableOpacity>
+          ))}
+        </View>
+      </View>
+
+      {/* Listings */}
+      {listings.map((listing) => {
+        const userInfo = getUserInfo(listing.userId);
+        return (
+          <PixelCard key={listing.id} variant="elevated" style={styles.listingCard}>
+            <View style={styles.listingHeader}>
+              <View style={styles.listingUser}>
+                <PixelIcon name="user" size={24} />
+                <View>
+                  <PixelText variant="body" color={colors.textPrimary}>{userInfo.name}</PixelText>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 1 }}>
+                    {Array.from({ length: Math.min(Math.floor(userInfo.rating), 5) }, (_, i) => (
+                      <PixelIcon key={i} name="star" size={12} />
+                    ))}
+                    <PixelText variant="caption" color={colors.warning}> {userInfo.rating}</PixelText>
+                  </View>
+                </View>
+              </View>
+              <PixelBadge
+                label={listing.type === 'offer' ? '可寄养' : '需寄养'}
+                variant={listing.type === 'offer' ? 'success' : 'info'}
+              />
             </View>
-          </View>
-          <PixelBadge
-            label={listing.type === 'offer' ? '可寄养' : '需寄养'}
-            variant={listing.type === 'offer' ? 'success' : 'info'}
-          />
-        </View>
 
-        <View style={styles.listingInfo}>
-          <PixelText variant="body" color={colors.textSecondary}>
-            {listing.type === 'offer' ? '可照顾' : '寻找'} {listing.petInfo.species === 'dog' ? '🐕' : '🐈'} {listing.petInfo.breed}
-            {listing.petInfo.size === 'large' ? '·大型' : listing.petInfo.size === 'small' ? '·小型' : ''}
-          </PixelText>
-          <PixelText variant="caption" color={colors.textMuted}>
-            📍 {listing.location}
-          </PixelText>
-          <PixelText variant="caption" color={colors.textMuted}>
-            📅 {listing.dateRange.start} ~ {listing.dateRange.end}
-          </PixelText>
-        </View>
+            <View style={styles.listingInfo}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                <PixelIcon name="pet" size={14} />
+                <PixelText variant="body" color={colors.textSecondary}>
+                  {listing.type === 'offer' ? '可照顾' : '寻找'}{' '}
+                  {listing.petInfo.breed}
+                  {listing.petInfo.size === 'large' ? ' · 大型' :
+                   listing.petInfo.size === 'small' ? ' · 小型' : ' · 中型'}
+                </PixelText>
+              </View>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                <PixelIcon name="location" size={12} />
+                <PixelText variant="caption" color={colors.textMuted}>
+                  {listing.location}
+                </PixelText>
+              </View>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                <PixelIcon name="clock" size={12} />
+                <PixelText variant="caption" color={colors.textMuted}>
+                  {listing.dateRange.start} ~ {listing.dateRange.end}
+                </PixelText>
+              </View>
+            </View>
 
-        <View style={styles.listingActions}>
-          <PixelButton variant="outline" size="sm" title="查看详情" onPress={() => {}} />
-          <PixelButton variant="primary" size="sm" title="联系 TA" onPress={() => {}} />
-        </View>
-      </PixelCard>
-    ))}
+            <View style={styles.listingActions}>
+              <PixelButton variant="outline" size="sm" title="查看详情" onPress={() => {}} />
+              <PixelButton variant="primary" size="sm" title="联系 TA" onPress={() => {}} />
+            </View>
+          </PixelCard>
+        );
+      })}
 
-    <View style={{ paddingBottom: spacing.xxl }} />
-  </ScrollView>
-);
+      <View style={{ paddingBottom: spacing.xxl }} />
+    </ScrollView>
+  );
+};
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.cream },

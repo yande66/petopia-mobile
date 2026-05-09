@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import { PixelText, PixelButton, PixelCard } from '@shared/components';
+import { PixelText, PixelButton, PixelCard, PixelIcon } from '@shared/components';
+import type { PixelIconName } from '@shared/components';
 import { colors, spacing } from '@shared/constants/theme';
 
 interface HowToPlayScreenProps {
@@ -8,9 +9,9 @@ interface HowToPlayScreenProps {
 }
 
 const features = [
-  { emoji: '🐕', title: '创建宠物', desc: '自由捏脸，塑造独一无二的伙伴' },
-  { emoji: '🏠', title: '布置家园', desc: '装饰温馨小屋，打造专属天地' },
-  { emoji: '🌳', title: '公园社交', desc: '带上宠物，结识志同道合的朋友' },
+  { icon: 'pet' as PixelIconName, title: '创建宠物', desc: '自由捏脸，塑造独一无二的伙伴' },
+  { icon: 'home' as PixelIconName, title: '布置家园', desc: '装饰温馨小屋，打造专属天地' },
+  { icon: 'park' as PixelIconName, title: '公园社交', desc: '带上宠物，结识志同道合的朋友' },
 ];
 
 export const HowToPlayScreen: React.FC<HowToPlayScreenProps> = ({ onNext }) => (
@@ -19,7 +20,7 @@ export const HowToPlayScreen: React.FC<HowToPlayScreenProps> = ({ onNext }) => (
       <PixelText variant="h1" color={colors.brownDark} align="center">
         虚拟宠物养成
       </PixelText>
-      <PixelText variant="body" color={colors.textSecondary} align="center">
+      <PixelText variant="body" color={colors.textSecondary} align="center" style={{ marginTop: spacing.sm }}>
         领养属于你的像素宠物，陪伴它一起成长
       </PixelText>
     </View>
@@ -27,13 +28,15 @@ export const HowToPlayScreen: React.FC<HowToPlayScreenProps> = ({ onNext }) => (
     <View style={styles.features}>
       {features.map((f, i) => (
         <PixelCard key={i} variant="elevated" style={styles.featureCard}>
-          <PixelText variant="h2">{f.emoji}</PixelText>
-          <PixelText variant="h3" color={colors.wood}>
-            {f.title}
-          </PixelText>
-          <PixelText variant="body" color={colors.textSecondary} align="center">
-            {f.desc}
-          </PixelText>
+          <PixelIcon name={f.icon} size={36} />
+          <View style={styles.featureText}>
+            <PixelText variant="h3" color={colors.wood}>
+              {f.title}
+            </PixelText>
+            <PixelText variant="body" color={colors.textSecondary} style={{ marginTop: 4 }}>
+              {f.desc}
+            </PixelText>
+          </View>
         </PixelCard>
       ))}
     </View>
@@ -66,25 +69,27 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   header: {
-    gap: spacing.sm,
     alignItems: 'center',
   },
   features: {
-    gap: spacing.md,
+    marginVertical: spacing.sm,
   },
   featureCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.md,
     padding: spacing.md,
+    marginBottom: spacing.sm,
+  },
+  featureText: {
+    flex: 1,
+    marginLeft: spacing.md,
   },
   actionArea: {
-    gap: spacing.lg,
     alignItems: 'center',
+    marginTop: spacing.lg,
   },
   dots: {
     flexDirection: 'row',
-    gap: spacing.sm,
   },
   dot: {
     width: 8,
@@ -92,6 +97,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.warmGray,
     borderWidth: 1,
     borderColor: colors.border,
+    marginRight: spacing.sm,
   },
   dotActive: {
     backgroundColor: colors.wood,

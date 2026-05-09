@@ -39,21 +39,21 @@ export const BoardingStack: React.FC = () => (
     />
     <Stack.Screen
       name="PostBoarding"
-      component={PostBoardingScreen}
+      component={PostBoardingScreen as any}
       options={({ route }) => ({
         title: route.params.type === 'offer' ? '发布寄养供给' : '发布寄养需求',
       })}
     />
     <Stack.Screen
       name="SearchBoarding"
-      component={SearchBoardingScreen}
+      component={SearchBoardingScreen as any}
       options={({ route }) => ({
         title: route.params.type === 'offer' ? '筛选寄养人' : '筛选需求',
       })}
     />
     <Stack.Screen
       name="Rating"
-      component={RatingScreen}
+      component={RatingScreen as any}
       options={{ title: '评价' }}
     />
   </Stack.Navigator>

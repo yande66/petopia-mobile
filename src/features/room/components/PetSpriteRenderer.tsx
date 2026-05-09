@@ -21,15 +21,15 @@ interface PetSpriteRendererProps {
 
 // ── Emoji fallback (used when Skia is not available) ─────────
 const SPECIES_EMOJI: Record<string, string> = {
-  dog: '🐕', cat: '🐈', rabbit: '🐇', hamster: '🐹',
-  bird: '🐦', turtle: '🐢', fish: '🐟',
+  dog: '犬', cat: '猫', rabbit: '兔', hamster: '鼠',
+  bird: '鸟', turtle: '龟', fish: '鱼',
 };
 
 const STATE_EMOJI_EFFECTS: Partial<Record<AIState, string>> = {
-  sleep: '💤',
-  eat: '🍖',
-  play: '🎾',
-  happy: '✨',
+  sleep: '眠',
+  eat: '食',
+  play: '球',
+  happy: '乐',
 };
 
 /**
@@ -67,7 +67,7 @@ export function usePetSprite(
     sprite,
     animations,
     currentFrame,
-    emoji: SPECIES_EMOJI[pet.species] || '🐾',
+    emoji: SPECIES_EMOJI[pet.species] || '・',
     effectEmoji: STATE_EMOJI_EFFECTS[aiState] || null,
   };
 }
@@ -80,8 +80,8 @@ export function usePetDisplayData(pet: Pet) {
 
   return {
     name: pet.name,
-    speciesEmoji: SPECIES_EMOJI[pet.species] || '🐾',
-    personalityEmoji: personality?.emoji || '💕',
+    speciesEmoji: SPECIES_EMOJI[pet.species] || '・',
+    personalityEmoji: personality?.emoji || '心',
     personalityLabel: personality?.label || '未知',
     hungerPercent: Math.round(pet.stats.hunger),
     moodPercent: Math.round(pet.stats.mood),

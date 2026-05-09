@@ -1,8 +1,9 @@
 import React from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
-import { PixelText, PixelButton, PixelCard, PixelBadge } from '@shared/components';
+import { PixelText, PixelButton, PixelCard, PixelBadge, PixelIcon, PixelSpriteSVG } from '@shared/components';
 import { colors, spacing, ROOM_ITEMS } from '@shared/constants/theme';
 import { useRoomStore } from '@shared/store';
+import { generateFurnitureSprite } from '@shared/utils/sprites';
 
 interface RoomDecorScreenProps {
   navigation: any;
@@ -24,7 +25,12 @@ export const RoomDecorScreen: React.FC<RoomDecorScreenProps> = ({ navigation }) 
           >
             <View style={[styles.wallPreview, { backgroundColor: item.id.includes('floral') ? '#FFF0F0' : item.id.includes('wood') ? '#C4956A' : item.id.includes('sky') ? '#87CEEB' : item.id.includes('stripe') ? '#F0F0E8' : '#FFF8E7' }]} />
             <PixelText variant="caption" color={colors.textSecondary}>{item.label}</PixelText>
-            {item.cost > 0 && <PixelText variant="caption" color={colors.textMuted}>🪙{item.cost}</PixelText>}
+            {item.cost > 0 && (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+                <PixelIcon name="coin" size={10} />
+                <PixelText variant="caption" color={colors.textMuted}>{item.cost}</PixelText>
+              </View>
+            )}
           </TouchableOpacity>
         ))}
       </ScrollView>
@@ -40,7 +46,12 @@ export const RoomDecorScreen: React.FC<RoomDecorScreenProps> = ({ navigation }) 
           >
             <View style={[styles.floorPreview, { backgroundColor: item.id.includes('wood') ? '#C4956A' : item.id.includes('tile') ? '#E8E0D0' : item.id.includes('grass') ? '#7EC850' : '#E8D5B0' }]} />
             <PixelText variant="caption" color={colors.textSecondary}>{item.label}</PixelText>
-            {item.cost > 0 && <PixelText variant="caption" color={colors.textMuted}>🪙{item.cost}</PixelText>}
+            {item.cost > 0 && (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+                <PixelIcon name="coin" size={10} />
+                <PixelText variant="caption" color={colors.textMuted}>{item.cost}</PixelText>
+              </View>
+            )}
           </TouchableOpacity>
         ))}
       </ScrollView>
@@ -48,29 +59,45 @@ export const RoomDecorScreen: React.FC<RoomDecorScreenProps> = ({ navigation }) 
       {/* Furniture */}
       <PixelText variant="h2" color={colors.brownDark}>家具</PixelText>
       <View style={styles.itemGrid}>
-        {ROOM_ITEMS.furniture.map((item) => (
-          <TouchableOpacity key={item.id} style={styles.shopItem}>
-            <PixelText variant="h2">
-              {item.id === 'sofa' ? '🛋️' : item.id === 'bed' ? '🛏️' : item.id === 'table' ? '🪑' : item.id === 'chair' ? '🪑' : '📚'}
-            </PixelText>
-            <PixelText variant="caption" color={colors.textSecondary}>{item.label}</PixelText>
-            <PixelBadge label={`🪙${item.cost}`} variant="default" size="sm" />
-          </TouchableOpacity>
-        ))}
+        {ROOM_ITEMS.furniture.map((item) => {
+          const furnSprite = generateFurnitureSprite(item.id);
+          return (
+            <TouchableOpacity key={item.id} style={styles.shopItem}>
+              {furnSprite ? (
+                <PixelSpriteSVG sprite={furnSprite} size={36} />
+              ) : (
+                <PixelIcon name="home" size={28} />
+              )}
+              <PixelText variant="caption" color={colors.textSecondary}>{item.label}</PixelText>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+                <PixelIcon name="coin" size={10} />
+                <PixelText variant="caption" color={colors.textMuted}>{item.cost}</PixelText>
+              </View>
+            </TouchableOpacity>
+          );
+        })}
       </View>
 
       {/* Decor */}
       <PixelText variant="h2" color={colors.brownDark}>装饰</PixelText>
       <View style={styles.itemGrid}>
-        {ROOM_ITEMS.decor.map((item) => (
-          <TouchableOpacity key={item.id} style={styles.shopItem}>
-            <PixelText variant="h2">
-              {item.id === 'rug' ? '🧶' : item.id === 'plant' ? '🪴' : item.id === 'lamp' ? '💡' : item.id === 'painting' ? '🖼️' : item.id === 'curtain' ? '🪟' : item.id === 'pet_bowl' ? '🍖' : item.id === 'pet_toy' ? '🧸' : '🏠'}
-            </PixelText>
-            <PixelText variant="caption" color={colors.textSecondary}>{item.label}</PixelText>
-            <PixelBadge label={`🪙${item.cost}`} variant="default" size="sm" />
-          </TouchableOpacity>
-        ))}
+        {ROOM_ITEMS.decor.map((item) => {
+          const furnSprite = generateFurnitureSprite(item.id);
+          return (
+            <TouchableOpacity key={item.id} style={styles.shopItem}>
+              {furnSprite ? (
+                <PixelSpriteSVG sprite={furnSprite} size={36} />
+              ) : (
+                <PixelIcon name="star" size={28} />
+              )}
+              <PixelText variant="caption" color={colors.textSecondary}>{item.label}</PixelText>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+                <PixelIcon name="coin" size={10} />
+                <PixelText variant="caption" color={colors.textMuted}>{item.cost}</PixelText>
+              </View>
+            </TouchableOpacity>
+          );
+        })}
       </View>
     </ScrollView>
   );

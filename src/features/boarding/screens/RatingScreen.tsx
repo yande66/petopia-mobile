@@ -1,7 +1,12 @@
+/**
+ * RatingScreen - Rate a boarding experience
+ */
+
 import React, { useState } from 'react';
 import { View, StyleSheet, TouchableOpacity, TextInput } from 'react-native';
-import { PixelText, PixelButton, PixelCard } from '@shared/components';
+import { PixelText, PixelButton, PixelCard, PixelIcon } from '@shared/components';
 import { colors, spacing } from '@shared/constants/theme';
+import { useBoarding } from '@features/boarding/hooks/useBoarding';
 
 interface RatingScreenProps {
   route: { params: { listingId: string; revieweeId: string } };
@@ -9,11 +14,17 @@ interface RatingScreenProps {
 }
 
 export const RatingScreen: React.FC<RatingScreenProps> = ({ route, navigation }) => {
+  const { listingId, revieweeId } = route.params;
+  const { reviewListing } = useBoarding();
+
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
+  const ratingLabels = ['', '需要改进', '还行', '还不错', '很满意', '太棒了！'];
+
   const handleSubmit = () => {
+    reviewListing(listingId, revieweeId, rating, comment);
     setSubmitted(true);
     setTimeout(() => navigation.goBack(), 2000);
   };
@@ -21,7 +32,7 @@ export const RatingScreen: React.FC<RatingScreenProps> = ({ route, navigation })
   if (submitted) {
     return (
       <View style={styles.successContainer}>
-        <PixelText variant="h1">⭐</PixelText>
+        <PixelIcon name="star" size={48} />
         <PixelText variant="h2" color={colors.brownDark} align="center">评价已提交</PixelText>
         <PixelText variant="body" color={colors.textSecondary} align="center">
           感谢你的反馈，这将帮助更多宠物主人
@@ -33,22 +44,22 @@ export const RatingScreen: React.FC<RatingScreenProps> = ({ route, navigation })
   return (
     <View style={styles.container}>
       <PixelCard variant="elevated" style={styles.card}>
-        <PixelText variant="h2" color={colors.brownDark} align="center">
-          评价本次寄养体验
-        </PixelText>
+        <PixelText variant="h2" color={colors.brownDark} align="center">评价本次寄养体验</PixelText>
 
         <View style={styles.stars}>
           {[1, 2, 3, 4, 5].map((star) => (
             <TouchableOpacity key={star} onPress={() => setRating(star)}>
-              <PixelText variant="h1" color={star <= rating ? colors.star : colors.border}>
-                {star <= rating ? '⭐' : '☆'}
-              </PixelText>
+              <PixelIcon
+                name={star <= rating ? 'star' : 'star'}
+                size={36}
+                color={star <= rating ? colors.star : colors.border}
+              />
             </TouchableOpacity>
           ))}
         </View>
 
         <PixelText variant="body" color={colors.textSecondary} align="center">
-          {rating === 0 ? '点击星星评分' : rating <= 2 ? '需要改进' : rating === 3 ? '还不错' : rating === 4 ? '很满意' : '太棒了！'}
+          {ratingLabels[rating]}
         </PixelText>
 
         <View style={styles.commentBox}>

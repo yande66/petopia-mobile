@@ -33,6 +33,12 @@ export const RootNavigator: React.FC = () => {
           border: colors.border,
           notification: colors.heart,
         },
+        fonts: {
+          regular: { fontFamily: 'Zpix', fontWeight: '400' as const },
+          medium: { fontFamily: 'Zpix', fontWeight: '500' as const },
+          bold: { fontFamily: 'Zpix', fontWeight: '700' as const },
+          heavy: { fontFamily: 'Zpix', fontWeight: '900' as const },
+        },
       }}
     >
       {phase === 'onboarding' ? (

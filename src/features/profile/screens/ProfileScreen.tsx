@@ -1,25 +1,37 @@
 import React from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
-import { PixelText, PixelButton, PixelCard, PixelBadge } from '@shared/components';
+import { PixelText, PixelButton, PixelCard, PixelBadge, PixelIcon, PixelSpriteSVG } from '@shared/components';
+import type { PixelIconName } from '@shared/components';
 import { colors, spacing } from '@shared/constants/theme';
 import { useAuthStore, usePetStore } from '@shared/store';
+import { generateAvatarSprite } from '@shared/utils/sprites';
 
 interface ProfileScreenProps {
   navigation: any;
 }
 
+const MENU_ICONS: Record<string, PixelIconName> = {
+  '我的宠物': 'pet',
+  '好友列表': 'profile',
+  '消息': 'chat',
+  '房间装饰': 'settings',
+  '寄养记录': 'boarding',
+  '我的评价': 'star',
+};
+
 export const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
   const user = useAuthStore(s => s.user);
   const logout = useAuthStore(s => s.logout);
   const { pets } = usePetStore();
+  const avatarConfig = (user?.avatarConfig as any) || { skinTone: 'warm', eyes: 'round', hair: 'short', hairColor: '#4A3528', outfit: 'casual', accessory: 'none' };
 
   const menuItems = [
-    { icon: '🐾', label: '我的宠物', badge: `${pets.length}/3`, onPress: () => {} },
-    { icon: '👥', label: '好友列表', badge: '3', onPress: () => navigation.navigate('FriendsList') },
-    { icon: '💬', label: '消息', badge: '2', onPress: () => navigation.navigate('ChatList') },
-    { icon: '🛋️', label: '房间装饰', onPress: () => {} },
-    { icon: '📋', label: '寄养记录', onPress: () => {} },
-    { icon: '⭐', label: '我的评价', badge: '4.8', onPress: () => {} },
+    { icon: MENU_ICONS['我的宠物'], label: '我的宠物', badge: `${pets.length}/3`, onPress: () => {} },
+    { icon: MENU_ICONS['好友列表'], label: '好友列表', badge: '3', onPress: () => navigation.navigate('FriendsList') },
+    { icon: MENU_ICONS['消息'], label: '消息', badge: '2', onPress: () => navigation.navigate('ChatList') },
+    { icon: MENU_ICONS['房间装饰'], label: '房间装饰', onPress: () => {} },
+    { icon: MENU_ICONS['寄养记录'], label: '寄养记录', onPress: () => {} },
+    { icon: MENU_ICONS['我的评价'], label: '我的评价', badge: '4.8', onPress: () => {} },
   ];
 
   return (
@@ -27,7 +39,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
       {/* Profile Card */}
       <View style={styles.profileCard}>
         <View style={styles.avatarBox}>
-          <PixelText variant="h1">👤</PixelText>
+          <PixelSpriteSVG sprite={generateAvatarSprite(avatarConfig)} size={52} />
         </View>
         <View style={styles.profileInfo}>
           <PixelText variant="h2" color={colors.brownDark}>
@@ -35,9 +47,12 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
           </PixelText>
           <View style={styles.profileMeta}>
             <PixelBadge label={`Lv.${user?.level || 1}`} variant="info" size="sm" />
-            <PixelText variant="caption" color={colors.textSecondary}>
-              🪙 {user?.coins || 500}
-            </PixelText>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+              <PixelIcon name="coin" size={12} />
+              <PixelText variant="caption" color={colors.textSecondary}>
+                {user?.coins || 500}
+              </PixelText>
+            </View>
           </View>
         </View>
         <TouchableOpacity style={styles.editBtn}>
@@ -69,14 +84,14 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
             onPress={item.onPress}
           >
             <View style={styles.menuLeft}>
-              <PixelText variant="h3">{item.icon}</PixelText>
+              <PixelIcon name={item.icon} size={24} />
               <PixelText variant="body" color={colors.textPrimary}>{item.label}</PixelText>
             </View>
             <View style={styles.menuRight}>
               {item.badge && (
                 <PixelText variant="caption" color={colors.textMuted}>{item.badge}</PixelText>
               )}
-              <PixelText variant="body" color={colors.textMuted}>›</PixelText>
+              <PixelIcon name="arrow-right" size={14} />
             </View>
           </TouchableOpacity>
         ))}
@@ -116,6 +131,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 2,
     borderColor: colors.border,
+    overflow: 'hidden',
   },
   profileInfo: { flex: 1, gap: 4 },
   profileMeta: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },

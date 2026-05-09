@@ -39,12 +39,12 @@ export const HomeStack: React.FC = () => (
     />
     <Stack.Screen
       name="PetDetail"
-      component={PetDetailScreen}
+      component={PetDetailScreen as any}
       options={{ title: '宠物详情' }}
     />
     <Stack.Screen
       name="PhotoAlbum"
-      component={PhotoAlbumScreen}
+      component={PhotoAlbumScreen as any}
       options={{ title: '照片集' }}
     />
     <Stack.Screen

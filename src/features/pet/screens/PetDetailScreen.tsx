@@ -1,9 +1,20 @@
 import React from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
-import { PixelText, PixelButton, PixelCard, PixelBadge } from '@shared/components';
+import { PixelText, PixelButton, PixelCard, PixelBadge, PixelIcon, PixelSpriteSVG } from '@shared/components';
+import type { PixelIconName } from '@shared/components';
 import { colors, spacing, PERSONALITY_TYPES, INTERACTION_TYPES } from '@shared/constants/theme';
 import { usePetStore } from '@shared/store';
+import { generatePetSprite } from '@shared/utils/sprites';
 import { clamp } from '@shared/utils/pixel';
+
+const DETAIL_INTERACTION_ICONS: Record<string, PixelIconName> = {
+  pet_pet: 'like',
+  feed: 'food',
+  play: 'play',
+  sleep: 'sleep',
+  clean: 'wash',
+  talk: 'chat',
+};
 
 interface PetDetailScreenProps {
   route: { params: { petId: string } };
@@ -39,9 +50,7 @@ export const PetDetailScreen: React.FC<PetDetailScreenProps> = ({ route, navigat
     <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent}>
       {/* Pet Avatar & Name */}
       <View style={styles.hero}>
-        <PixelText variant="h1">
-          {pet.species === 'dog' ? '🐕' : pet.species === 'cat' ? '🐈' : pet.species === 'rabbit' ? '🐇' : '🐹'}
-        </PixelText>
+        <PixelSpriteSVG sprite={generatePetSprite(pet.species, pet.avatarConfig)} size={64} />
         <PixelText variant="h1" color={colors.brownDark}>{pet.name}</PixelText>
         <View style={styles.badges}>
           <PixelBadge label={personality?.label || '未知'} variant="heart" />
@@ -82,7 +91,7 @@ export const PetDetailScreen: React.FC<PetDetailScreenProps> = ({ route, navigat
               style={styles.interactionBtn}
               onPress={() => handleInteraction(interaction.id)}
             >
-              <PixelText variant="h2">{interaction.emoji}</PixelText>
+              <PixelIcon name={DETAIL_INTERACTION_ICONS[interaction.id] || 'heart'} size={24} />
               <PixelText variant="caption" color={colors.textSecondary}>
                 {interaction.label}
               </PixelText>
@@ -98,7 +107,8 @@ export const PetDetailScreen: React.FC<PetDetailScreenProps> = ({ route, navigat
           <PixelButton
             variant="ghost"
             size="sm"
-            title="+ 上传"
+            iconName="plus"
+            title="上传"
             onPress={() => navigation.navigate('PhotoAlbum', { petId: pet.id })}
           />
         </View>
@@ -112,7 +122,7 @@ export const PetDetailScreen: React.FC<PetDetailScreenProps> = ({ route, navigat
           <View style={styles.photoGrid}>
             {pet.photos.map((photo, i) => (
               <View key={i} style={styles.photoThumb}>
-                <PixelText variant="body" color={colors.textMuted}>📷</PixelText>
+                <PixelIcon name="photo" size={24} />
               </View>
             ))}
           </View>

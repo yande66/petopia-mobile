@@ -1,10 +1,15 @@
 import React from 'react';
 import { View, StyleSheet, type ViewProps, type ViewStyle } from 'react-native';
+import { PixelText } from './PixelText';
+import { PixelIcon, type PixelIconName } from './PixelIcon';
 import { colors, spacing, radii } from '@shared/constants/theme';
 
 interface PixelCardProps extends ViewProps {
-  variant?: 'default' | 'elevated' | 'inset' | 'outlined';
+  variant?: 'default' | 'elevated' | 'inset' | 'outlined' | 'flat';
   padding?: number;
+  title?: string;
+  headerIcon?: PixelIconName;
+  footerActions?: React.ReactNode;
   children: React.ReactNode;
   style?: ViewStyle;
 }
@@ -12,6 +17,9 @@ interface PixelCardProps extends ViewProps {
 export const PixelCard: React.FC<PixelCardProps> = ({
   variant = 'default',
   padding = spacing.md,
+  title,
+  headerIcon,
+  footerActions,
   children,
   style,
   ...rest
@@ -25,7 +33,18 @@ export const PixelCard: React.FC<PixelCardProps> = ({
     ]}
     {...rest}
   >
+    {title ? (
+      <View style={styles.header}>
+        {headerIcon ? <PixelIcon name={headerIcon} size={18} /> : null}
+        <PixelText variant="h3" color={colors.brownDark}>{title}</PixelText>
+      </View>
+    ) : null}
     {children}
+    {footerActions ? (
+      <View style={styles.footer}>
+        {footerActions}
+      </View>
+    ) : null}
   </View>
 );
 
@@ -34,6 +53,22 @@ const styles = StyleSheet.create({
     borderRadius: radii.md,
     borderWidth: 2,
     borderColor: colors.border,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.md,
+    paddingBottom: 0,
+  },
+  footer: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingBottom: spacing.md,
+    paddingTop: 0,
   },
   default: {
     backgroundColor: colors.surface,
@@ -59,5 +94,11 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
     borderColor: colors.border,
     borderStyle: 'dashed',
+  },
+  flat: {
+    backgroundColor: colors.surface,
+    borderColor: colors.borderLight,
+    elevation: 0,
+    shadowOpacity: 0,
   },
 });

@@ -1,4 +1,76 @@
 import type { PersonalityId } from '@shared/constants/theme';
+export type { PersonalityId };
+
+// ── Sprite Engine Constants ────────────────────────────────────
+export const SPRITE_SIZE = 32;         // Base pet sprite pixel dimensions
+export const DISPLAY_SIZE_ROOM = 72;   // Room display size (dp)
+export const DISPLAY_SIZE_PARK = 48;   // Park display size (dp)
+
+// ── Species Dimensions ──────────────────────────────────────────
+export interface SpeciesDimensions {
+  width: number;        // Sprite width in pixels
+  height: number;       // Sprite height in pixels
+  headSize: number;     // Head diameter in pixels
+  bodyWidth: number;    // Body width in pixels
+  bodyHeight: number;   // Body height in pixels
+  legLength: number;    // Leg length in pixels
+  tailLength: number;   // Tail length in pixels
+  earSize: number;      // Ear size in pixels
+}
+
+export const SPECIES_DIMENSIONS: Record<string, SpeciesDimensions> = {
+  cat:     { width: 32, height: 28, headSize: 10, bodyWidth: 14, bodyHeight: 12, legLength: 6, tailLength: 10, earSize: 5 },
+  dog:     { width: 38, height: 30, headSize: 11, bodyWidth: 18, bodyHeight: 14, legLength: 7, tailLength: 8, earSize: 6 },
+  rabbit:  { width: 28, height: 32, headSize: 8,  bodyWidth: 14, bodyHeight: 10, legLength: 8, tailLength: 4, earSize: 10 },
+  hamster: { width: 24, height: 20, headSize: 8,  bodyWidth: 12, bodyHeight: 8,  legLength: 3, tailLength: 2, earSize: 3 },
+  bird:    { width: 28, height: 26, headSize: 6,  bodyWidth: 10, bodyHeight: 10, legLength: 5, tailLength: 6, earSize: 0 },
+  turtle:  { width: 30, height: 22, headSize: 6,  bodyWidth: 16, bodyHeight: 10, legLength: 4, tailLength: 3, earSize: 0 },
+  fish:    { width: 32, height: 18, headSize: 5,  bodyWidth: 20, bodyHeight: 8,  legLength: 0, tailLength: 6, earSize: 0 },
+};
+
+// ── Animation System ───────────────────────────────────────────
+export interface FrameTransform {
+  bodyDY: number;       // Body vertical offset
+  headDY: number;       // Head vertical offset
+  legOffset: number;    // Leg alternation (-2 ~ +2)
+  tailSwing: number;    // Tail swing (-3 ~ +3)
+  earTwitch: number;    // Ear twitch (-2 ~ +2)
+  eyes: 'open' | 'half' | 'closed';
+  bounceX: number;      // Horizontal bounce
+  squashY: number;      // Body squash/stretch (0.8 ~ 1.2)
+  // Enhanced limb animation (V2)
+  frontLegLeftDY?: number;
+  frontLegRightDY?: number;
+  backLegLeftDY?: number;
+  backLegRightDY?: number;
+  tailBend?: number;
+  earFold?: number;
+}
+
+export interface AnimationSpec {
+  frames: number;
+  frameDuration: number;
+  loop: boolean;
+  transforms: FrameTransform[];
+}
+
+export interface SpeciesAnimationSet {
+  idle: AnimationSpec;
+  walk: AnimationSpec;
+  sit: AnimationSpec;
+  sleep: AnimationSpec;
+  eat: AnimationSpec;
+  play: AnimationSpec;
+  happy: AnimationSpec;
+}
+
+// ── AI Environment ─────────────────────────────────────────────
+export interface EnvironmentObject {
+  id: string;
+  type: 'food_bowl' | 'bed' | 'toy' | 'sofa' | 'tree' | 'flower' | 'pond' | 'bench' | 'butterfly';
+  position: { x: number; y: number };
+  interactionRadius: number;
+}
 
 // ── User & Auth ──────────────────────────────────────────────
 export interface UserProfile {
@@ -22,7 +94,9 @@ export interface AvatarConfig {
 }
 
 // ── Pet System ───────────────────────────────────────────────
-export type PetState = 'idle' | 'walk' | 'eat' | 'sleep' | 'play' | 'social' | 'hide';
+export type PetState = 'idle' | 'walk' | 'eat' | 'sleep' | 'play' | 'social' | 'hide' | 'interact' | 'happy';
+
+export type AIState = PetState | 'hide';
 
 export interface PetPersonality {
   type: PersonalityId;

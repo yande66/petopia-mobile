@@ -1,8 +1,27 @@
+/**
+ * PostBoardingScreen - Publish a boarding offer or request
+ */
+
 import React, { useState } from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
-import { PixelText, PixelButton, PixelCard, PixelInput, PixelBadge } from '@shared/components';
+import { PixelText, PixelButton, PixelCard, PixelInput, PixelBadge, PixelSpriteSVG, PixelIcon } from '@shared/components';
 import { colors, spacing, PET_SPECIES } from '@shared/constants/theme';
-import type { BoardingType } from '@shared/types';
+import { useBoarding } from '@features/boarding/hooks/useBoarding';
+import { generatePetSprite } from '@shared/utils/sprites';
+import type { BoardingType, BoardingListing, PetAvatarConfig } from '@shared/types';
+
+const SIZE_OPTIONS = [
+  { id: 'small', label: '小型' },
+  { id: 'medium', label: '中型' },
+  { id: 'large', label: '大型' },
+];
+
+const REQ_OPTIONS: { key: keyof BoardingListing['requirements']; label: string }[] = [
+  { key: 'hasExperience', label: '有养宠经验' },
+  { key: 'hasYard', label: '有院子/阳台' },
+  { key: 'noOtherPets', label: '家中无其他宠物' },
+  { key: 'canMedicate', label: '可以喂药' },
+];
 
 interface PostBoardingScreenProps {
   route: { params: { type: BoardingType } };
@@ -11,6 +30,8 @@ interface PostBoardingScreenProps {
 
 export const PostBoardingScreen: React.FC<PostBoardingScreenProps> = ({ route, navigation }) => {
   const { type } = route.params;
+  const { postListing } = useBoarding();
+
   const [species, setSpecies] = useState('dog');
   const [breed, setBreed] = useState('');
   const [age, setAge] = useState('');
@@ -31,6 +52,17 @@ export const PostBoardingScreen: React.FC<PostBoardingScreenProps> = ({ route, n
   };
 
   const handleSubmit = () => {
+    postListing({
+      type,
+      species,
+      breed,
+      age: parseInt(age, 10) || 0,
+      size,
+      location,
+      startDate,
+      endDate,
+      requirements,
+    });
     setSubmitted(true);
     setTimeout(() => navigation.goBack(), 2000);
   };
@@ -38,7 +70,6 @@ export const PostBoardingScreen: React.FC<PostBoardingScreenProps> = ({ route, n
   if (submitted) {
     return (
       <View style={styles.successContainer}>
-        <PixelText variant="h1">{type === 'offer' ? '🏡' : '🔍'}</PixelText>
         <PixelText variant="h2" color={colors.brownDark} align="center">
           {type === 'offer' ? '寄养供给已发布' : '寄养需求已发布'}
         </PixelText>
@@ -56,7 +87,9 @@ export const PostBoardingScreen: React.FC<PostBoardingScreenProps> = ({ route, n
         {type === 'offer' ? '发布寄养供给' : '发布寄养需求'}
       </PixelText>
       <PixelText variant="body" color={colors.textSecondary} align="center">
-        {type === 'offer' ? '告诉大家你可以帮忙照顾什么样的宠物' : '告诉大家你需要什么样的寄养人'}
+        {type === 'offer'
+          ? '告诉大家你可以帮忙照顾什么样的宠物'
+          : '告诉大家你需要什么样的寄养人'}
       </PixelText>
 
       <PixelCard variant="default" style={styles.formCard}>
@@ -68,7 +101,10 @@ export const PostBoardingScreen: React.FC<PostBoardingScreenProps> = ({ route, n
               style={[styles.speciesOption, species === s.id && styles.speciesOptionActive]}
               onPress={() => setSpecies(s.id)}
             >
-              <PixelText variant="h2">{s.emoji}</PixelText>
+              <PixelSpriteSVG
+                sprite={generatePetSprite(s.id, { bodyShape: 'normal', color: 'brown', eyes: 'round', ears: 'pointy', tail: 'short', pattern: 'solid', accessory: 'none' } as PetAvatarConfig)}
+                size={32}
+              />
             </TouchableOpacity>
           ))}
         </View>
@@ -78,7 +114,7 @@ export const PostBoardingScreen: React.FC<PostBoardingScreenProps> = ({ route, n
 
         <PixelText variant="label" color={colors.textSecondary}>体型</PixelText>
         <View style={styles.sizeRow}>
-          {[{ id: 'small', label: '小型' }, { id: 'medium', label: '中型' }, { id: 'large', label: '大型' }].map((sz) => (
+          {SIZE_OPTIONS.map((sz) => (
             <TouchableOpacity
               key={sz.id}
               style={[styles.sizeOption, size === sz.id && styles.sizeOptionActive]}
@@ -103,20 +139,18 @@ export const PostBoardingScreen: React.FC<PostBoardingScreenProps> = ({ route, n
         </View>
 
         <PixelText variant="label" color={colors.textSecondary}>要求</PixelText>
-        {([
-          { key: 'hasExperience' as const, label: '有养宠经验' },
-          { key: 'hasYard' as const, label: '有院子/阳台' },
-          { key: 'noOtherPets' as const, label: '家中无其他宠物' },
-          { key: 'canMedicate' as const, label: '可以喂药' },
-        ]).map((req) => (
+        {REQ_OPTIONS.map((req) => (
           <TouchableOpacity
             key={req.key}
             style={[styles.reqOption, requirements[req.key] && styles.reqOptionActive]}
             onPress={() => toggleReq(req.key)}
           >
-            <PixelText variant="body" color={requirements[req.key] ? colors.textInverse : colors.textSecondary}>
-              {requirements[req.key] ? '☑' : '☐'} {req.label}
-            </PixelText>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              <PixelIcon name={requirements[req.key] ? 'check' : 'close'} size={14} />
+              <PixelText variant="body" color={requirements[req.key] ? colors.textInverse : colors.textSecondary}>
+                {req.label}
+              </PixelText>
+            </View>
           </TouchableOpacity>
         ))}
 
@@ -132,7 +166,6 @@ export const PostBoardingScreen: React.FC<PostBoardingScreenProps> = ({ route, n
     </ScrollView>
   );
 };
-
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.cream },
   scrollContent: { padding: spacing.md, gap: spacing.md, paddingBottom: 40 },

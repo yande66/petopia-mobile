@@ -98,23 +98,20 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    gap: spacing.sm,
   },
   title: {
     marginBottom: spacing.sm,
     letterSpacing: 8,
   },
   subtitleBox: {
-    gap: 4,
+    // children use individual margins
   },
   actionArea: {
     flex: 0.5,
-    gap: spacing.lg,
     alignItems: 'center',
   },
   dots: {
     flexDirection: 'row',
-    gap: spacing.sm,
   },
   dot: {
     width: 8,

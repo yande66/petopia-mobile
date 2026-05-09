@@ -5,6 +5,42 @@
 
 export const PIXEL_UNIT = 4;
 
+// ── Base 16-Color Palette (spec-defined) ─────────────────────
+export const BASE_PALETTE_16 = [
+  '#7ec04a', //  0: 亮草绿
+  '#6ab03a', //  1: 标准草绿
+  '#5aa02e', //  2: 深草绿
+  '#4a8a20', //  3: 暗草绿
+  '#8ab07a', //  4: 远山1
+  '#7a9a6a', //  5: 远山2
+  '#d4c0a0', //  6: 土路亮
+  '#c4b090', //  7: 土路暗
+  '#8a6a4a', //  8: 树干
+  '#5a9a3a', //  9: 树叶主色
+  '#7aba4a', // 10: 树叶亮色
+  '#f0a060', // 11: 橘猫
+  '#faf4ec', // 12: 白猫
+  '#4a3a3a', // 13: 黑猫
+  '#e0b060', // 14: 金毛犬
+  '#e0c8a0', // 15: 垫子/木色
+] as const;
+
+// ── Accent Colors ─────────────────────────────────────────────
+export const ACCENT_COLORS = {
+  pinkFlower: '#f8a0b8',
+  yellowFlower: '#f8d070',
+  orangeFlower: '#f0c040',
+  ballRed: '#e86040',
+  windowBlue: '#80b8f0',
+} as const;
+
+// ── Lighting Colors ───────────────────────────────────────────
+export const LIGHTING_COLORS = {
+  lightSpot: '#FFFACD',
+  shadow: 'rgba(0,0,0,0.18)',
+  highlightWarm: 'rgba(255,255,200,0.08)',
+} as const;
+
 // ── Color Palette ────────────────────────────────────────────
 export const colors = {
   // Primary warm tones
@@ -17,6 +53,10 @@ export const colors = {
   grassLight: '#A3D977',
   grassDark: '#5DA838',
   moss: '#6B8E4E',
+  mossDark: '#4A6E2E',
+  olive: '#8A9A5E',
+  oliveDark: '#6B7A3E',
+  oliveLight: '#AABA7E',
   sage: '#8FBC8F',
 
   // Wood & earth
@@ -25,6 +65,13 @@ export const colors = {
   woodDark: '#A0704A',
   earth: '#8B6914',
   earthLight: '#A6802A',
+  terracotta: '#C07050',
+  terracottaDark: '#A05038',
+  terracottaLight: '#D89078',
+  clay: '#B88060',
+  clayLight: '#D0A080',
+  parchment: '#F2E8D5',
+  parchmentDark: '#D8CCA8',
 
   // Sky & water
   sky: '#87CEEB',
@@ -39,6 +86,22 @@ export const colors = {
   peach: '#FFDAB9',
   coral: '#FF8C69',
   rose: '#E8A0BF',
+  blush: '#FFC8D0',
+  apricot: '#FFC8A0',
+
+  // Soft pastels
+  lavender: '#C8C0E8',
+  lavenderLight: '#E0DAF4',
+  mint: '#B0E8D0',
+  mintLight: '#D0F4E4',
+  butter: '#FFF0C0',
+  butterDark: '#F0DE88',
+
+  // Atmosphere (tints for day/night overlays)
+  dawnTint: '#FFD4B8',
+  duskTint: '#FFB088',
+  nightTint: '#283050',
+  noonGlow: '#FFF8E0',
 
   // Neutrals
   white: '#FFFEF9',
@@ -72,6 +135,10 @@ export const colors = {
   // Pixel shadow (used for pixel-art style borders)
   shadow: '#4A352833',
   shadowDark: '#2A1A1044',
+
+  // Toolbar
+  toolbarBg: '#3a2a1a',
+  toolbarBorder: '#5a4a30',
 } as const;
 
 // ── Typography ───────────────────────────────────────────────
@@ -164,31 +231,35 @@ export const tokens = {
     lg: PIXEL_UNIT * 8,   // 32
   },
   petSpriteSize: PIXEL_UNIT * 16, // 64
-  tileSize: PIXEL_UNIT * 4,       // 16
-  roomGrid: 16, // 16x16 tiles
+  tileSize: PIXEL_UNIT * 6,       // 24 (upgraded from 16)
+  roomGridCols: 14,
+  roomGridRows: 18,
+  parkTileSize: PIXEL_UNIT * 6,   // 24
+  parkGridCols: 24,
+  parkGridRows: 16,
 } as const;
 
 // ── Personality Types (affects pet behavior) ──────────────────
 export const PERSONALITY_TYPES = [
-  { id: 'lively', label: '活泼', emoji: '⚡', color: '#FFC040', traits: { play: +0.3, idle: -0.2 } },
-  { id: 'gentle', label: '温柔', emoji: '💕', color: '#FFB6C1', traits: { social: +0.3, play: -0.1 } },
-  { id: 'lazy', label: '慵懒', emoji: '😴', color: '#A3D977', traits: { sleep: +0.3, play: -0.2 } },
-  { id: 'curious', label: '好奇', emoji: '🔍', color: '#87CEEB', traits: { explore: +0.3, idle: -0.1 } },
-  { id: 'glutton', label: '贪吃', emoji: '🍖', color: '#FF8C69', traits: { eat: +0.3, explore: -0.1 } },
-  { id: 'timid', label: '胆小', emoji: '🫣', color: '#C4B5A5', traits: { social: -0.3, hide: +0.3 } },
+  { id: 'lively', label: '活泼', emoji: '活', color: '#FFC040', traits: { play: +0.3, idle: -0.2 } },
+  { id: 'gentle', label: '温柔', emoji: '柔', color: '#FFB6C1', traits: { social: +0.3, play: -0.1 } },
+  { id: 'lazy', label: '慵懒', emoji: '懒', color: '#A3D977', traits: { sleep: +0.3, play: -0.2 } },
+  { id: 'curious', label: '好奇', emoji: '奇', color: '#87CEEB', traits: { explore: +0.3, idle: -0.1 } },
+  { id: 'glutton', label: '贪吃', emoji: '吃', color: '#FF8C69', traits: { eat: +0.3, explore: -0.1 } },
+  { id: 'timid', label: '胆小', emoji: '怯', color: '#C4B5A5', traits: { social: -0.3, hide: +0.3 } },
 ] as const;
 
 export type PersonalityId = typeof PERSONALITY_TYPES[number]['id'];
 
 // ── Pet Species ──────────────────────────────────────────────
 export const PET_SPECIES = [
-  { id: 'dog', label: '狗狗', emoji: '🐕' },
-  { id: 'cat', label: '猫咪', emoji: '🐈' },
-  { id: 'rabbit', label: '兔子', emoji: '🐇' },
-  { id: 'hamster', label: '仓鼠', emoji: '🐹' },
-  { id: 'bird', label: '小鸟', emoji: '🐦' },
-  { id: 'turtle', label: '乌龟', emoji: '🐢' },
-  { id: 'fish', label: '小鱼', emoji: '🐟' },
+  { id: 'dog', label: '狗狗', emoji: '犬' },
+  { id: 'cat', label: '猫咪', emoji: '猫' },
+  { id: 'rabbit', label: '兔子', emoji: '兔' },
+  { id: 'hamster', label: '仓鼠', emoji: '鼠' },
+  { id: 'bird', label: '小鸟', emoji: '鸟' },
+  { id: 'turtle', label: '乌龟', emoji: '龟' },
+  { id: 'fish', label: '小鱼', emoji: '鱼' },
 ] as const;
 
 // ── Room Items Catalog ───────────────────────────────────────
@@ -226,13 +297,22 @@ export const ROOM_ITEMS = {
 } as const;
 
 // ── Interaction Types ────────────────────────────────────────
-export const INTERACTION_TYPES = {
-  pet_pet: { id: 'pet_pet', label: '抚摸', emoji: '✋', energyCost: -5, moodGain: +10 },
-  feed: { id: 'feed', label: '喂食', emoji: '🍖', energyCost: -5, hungerGain: +20 },
-  play: { id: 'play', label: '玩耍', emoji: '🎾', energyCost: -15, moodGain: +15 },
-  sleep: { id: 'sleep', label: '睡觉', emoji: '💤', energyCost: +30, moodGain: +5 },
-  clean: { id: 'clean', label: '清洁', emoji: '🛁', energyCost: -5, moodGain: +5 },
-  talk: { id: 'talk', label: '说话', emoji: '💬', energyCost: -2, moodGain: +8 },
-} as const;
+interface InteractionDef {
+  id: string;
+  label: string;
+  emoji: string;
+  energyCost: number;
+  hungerGain?: number;
+  moodGain?: number;
+}
+
+export const INTERACTION_TYPES: Record<string, InteractionDef> = {
+  pet_pet: { id: 'pet_pet', label: '抚摸', emoji: '抚', energyCost: -5, moodGain: +10 },
+  feed: { id: 'feed', label: '喂食', emoji: '食', energyCost: -5, hungerGain: +20 },
+  play: { id: 'play', label: '玩耍', emoji: '玩', energyCost: -15, moodGain: +15 },
+  sleep: { id: 'sleep', label: '睡觉', emoji: '眠', energyCost: +30, moodGain: +5 },
+  clean: { id: 'clean', label: '清洁', emoji: '洗', energyCost: -5, moodGain: +5 },
+  talk: { id: 'talk', label: '说话', emoji: '聊', energyCost: -2, moodGain: +8 },
+};
 
 export default { colors, typography, spacing, radii, shadows, tokens, PERSONALITY_TYPES, PET_SPECIES, ROOM_ITEMS, INTERACTION_TYPES };

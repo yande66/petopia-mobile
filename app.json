@@ -11,7 +11,9 @@
       "resizeMode": "contain",
       "backgroundColor": "#FFF8E7"
     },
-    "assetBundlePatterns": ["**/*"],
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.petopia.app"
@@ -21,11 +23,19 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#FFF8E7"
       },
-      "package": "com.petopia.app"
+      "package": "com.petopia.app",
+      "permissions": []
     },
     "plugins": [
       "expo-font",
-      "expo-image-picker"
-    ]
+      "expo-image-picker",
+      "expo-asset"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "661d9819-d2e6-4d7a-8cb5-c28992beec74"
+      }
+    },
+    "owner": "leese"
   }
 }

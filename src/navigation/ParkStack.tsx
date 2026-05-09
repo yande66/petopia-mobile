@@ -32,12 +32,12 @@ export const ParkStack: React.FC = () => (
     />
     <Stack.Screen
       name="BenchChat"
-      component={BenchChatScreen}
-      options={{ title: '🪑 长椅聊天' }}
+      component={BenchChatScreen as any}
+      options={{ title: '椅 长椅聊天' }}
     />
     <Stack.Screen
       name="FriendHome"
-      component={FriendHomeScreen}
+      component={FriendHomeScreen as any}
       options={{ title: '好友家园' }}
     />
   </Stack.Navigator>

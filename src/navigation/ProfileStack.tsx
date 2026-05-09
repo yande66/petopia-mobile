@@ -43,7 +43,7 @@ export const ProfileStack: React.FC = () => (
     />
     <Stack.Screen
       name="Chat"
-      component={ChatScreen}
+      component={ChatScreen as any}
       options={({ route }) => ({
         title: route.params.nickname,
       })}
